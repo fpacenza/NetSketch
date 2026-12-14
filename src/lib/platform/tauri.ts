@@ -71,6 +71,15 @@ export const tauriPlatform: Platform = {
     return new Uint8Array(buf);
   },
 
+  async savePdf(opts: SaveOptions, pages: string[], title: string) {
+    // Prima si chiede dove salvare, poi si crea il PDF: se l'utente annulla non si lavora inutilmente
+    const path = await pickSavePath(opts);
+    if (!path) return null;
+    const buf = await invoke<ArrayBuffer>('svgs_to_pdf', { pages, title });
+    await writeFile(path, new Uint8Array(buf));
+    return path;
+  },
+
   copyImage: (png: Uint8Array) => writeImage(png),
 
   async copyText(text: string, html?: string) {

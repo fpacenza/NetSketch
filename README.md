@@ -9,7 +9,8 @@ Generatore casuale ed **editor grafico di topologie di rete** per esercizi di
   griglia, zoom, annulla/ripeti, validazione in tempo reale, supporto touch e LIM.
 - **Soluzione** sempre aggiornata: maschere, indirizzi, supernet, indirizzi delle interfacce,
   tabelle di routing con route aggregate.
-- Export: SVG, PNG (1×/2×/3×, identico su ogni sistema), immagine negli appunti, tabelle
+- Export: SVG, PNG (1×/2×/3×, identico su ogni sistema), **PDF vettoriale** con la traccia e
+  (a scelta) la soluzione completa, immagine negli appunti, tabelle
   (appunti e CSV), **domanda Moodle XML** con immagine incorporata (adatta a Safe Exam Browser)
   ed **export multiplo** di K varianti.
 - App desktop per Windows, macOS e Linux (Tauri 2), con file `.topo` associati.
@@ -46,7 +47,7 @@ src/lib/core/       logica pura in TypeScript (nessuna dipendenza da DOM o Tauri
 src/lib/platform/   adattatore verso il sistema: Tauri (desktop) o browser (fallback)
 src/lib/state/      stato dell'app (rune Svelte 5) ed export
 src/lib/components/ interfaccia Svelte: canvas SVG, pannelli, finestre di dialogo
-src-tauri/          lato nativo in Rust: plugin, rasterizzazione PNG (resvg), apertura file
+src-tauri/          lato nativo in Rust: plugin, PNG (resvg), PDF (krilla), apertura file
 ```
 
 Il core in `src/lib/core/` non importa niente dal browser né da Tauri: si può riusare

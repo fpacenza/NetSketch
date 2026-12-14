@@ -4,33 +4,15 @@
 //! usa un motore diverso (WebView2, WKWebView, WebKitGTK) con antialiasing e
 //! hinting dei font differenti. resvg invece produce gli stessi pixel ovunque,
 //! e i font (Inter e JetBrains Mono) sono incorporati nell'eseguibile: il PNG
-//! esportato è quindi identico su Windows, macOS e Linux.
-
-use std::sync::LazyLock;
+//! esportato è quindi identico su Windows, macOS e Linux (vedi `fonts.rs`).
 
 use resvg::{tiny_skia, usvg};
+
+use crate::fonts::svg_options;
 
 /// Lato massimo consentito del PNG, in pixel: protegge da richieste che
 /// esaurirebbero la memoria (16384² × 4 byte ≈ 1 GiB è già il limite pratico).
 const MAX_SIDE: u32 = 16_384;
-
-/// Database dei font usato da resvg: SOLO i font incorporati, mai quelli di
-/// sistema, così il risultato non dipende da cosa è installato sul computer.
-static FONTS: LazyLock<usvg::FontdbResolver> = LazyLock::new(|| {
-    usvg::FontdbResolver::new(|| {
-        let mut db = usvg::fontdb::Database::new();
-        db.load_font_data(include_bytes!("../fonts/Inter-SemiBold.otf").to_vec());
-        db.load_font_data(include_bytes!("../fonts/Inter-Bold.otf").to_vec());
-        db.load_font_data(include_bytes!("../fonts/JetBrainsMono-SemiBold.ttf").to_vec());
-        db.load_font_data(include_bytes!("../fonts/JetBrainsMono-Bold.ttf").to_vec());
-        // Le famiglie generiche (usate come ultimo fallback nelle liste
-        // font-family del disegno) puntano anch'esse ai font incorporati.
-        db.set_sans_serif_family("Inter");
-        db.set_serif_family("Inter");
-        db.set_monospace_family("JetBrains Mono");
-        db
-    })
-});
 
 /// Converte un documento SVG in PNG con il fattore di scala indicato (1, 2, 3…).
 pub fn svg_to_png(svg: &str, scale: f32) -> Result<Vec<u8>, String> {
@@ -38,12 +20,7 @@ pub fn svg_to_png(svg: &str, scale: f32) -> Result<Vec<u8>, String> {
         return Err(format!("Fattore di scala non valido: {scale}"));
     }
 
-    let opt = usvg::Options::default();
-    let resolvers = usvg::Resolvers {
-        font: &*FONTS,
-        ..usvg::Resolvers::default()
-    };
-    let tree = usvg::Tree::from_str(svg, &opt, &resolvers)
+    let tree = usvg::Tree::from_str(svg, &svg_options())
         .map_err(|e| format!("SVG non valido: {e}"))?;
 
     let size = tree.size();

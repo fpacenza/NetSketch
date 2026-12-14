@@ -17,7 +17,7 @@
   import { copyImage, copyTables } from './lib/state/exports';
 
   let ready = $state(false);
-  let exportTab = $state<null | 'image' | 'solution' | 'moodle' | 'bulk'>(null);
+  let exportTab = $state<null | 'image' | 'pdf' | 'solution' | 'moodle' | 'bulk'>(null);
   let helpOpen = $state(false);
 
   const AUTOSAVE_MS = 60_000;
@@ -154,6 +154,7 @@
       case 'toggleSolution': app.showSolution = !app.showSolution; return app.savePrefs();
       case 'exportImage': exportTab = 'image'; return;
       case 'exportCsv': exportTab = 'solution'; return;
+      case 'exportPdf': exportTab = 'pdf'; return;
       case 'exportMoodle': exportTab = 'moodle'; return;
       case 'exportMoodleBulk': exportTab = 'bulk'; return;
       case 'copyImage':
@@ -207,7 +208,7 @@
     else if (mod && e.shiftKey && k === 'z') action = 'redo';
     else if (mod && e.shiftKey && k === 'd') action = 'toggleSolution';
     else if (mod && !e.shiftKey) {
-      action = ({ n: 'new', o: 'open', s: 'save', z: 'undo', y: 'redo', g: 'generate', l: 'relayout', e: 'exportImage', '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', '0': 'zoomReset', '9': 'zoomFit' } as Record<string, MenuAction>)[k] ?? null;
+      action = ({ n: 'new', o: 'open', s: 'save', z: 'undo', y: 'redo', g: 'generate', l: 'relayout', e: 'exportImage', p: 'exportPdf', '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', '0': 'zoomReset', '9': 'zoomFit' } as Record<string, MenuAction>)[k] ?? null;
     }
     if (!action) return;
     if (inTextField() && (action === 'undo' || action === 'redo')) return;

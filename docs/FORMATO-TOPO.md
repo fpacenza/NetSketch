@@ -29,7 +29,7 @@ Il codice di riferimento è `src/lib/core/fileformat.ts`.
 
 | Campo | Tipo | Significato |
 |---|---|---|
-| `startNetwork` | stringa | Rete di partenza in CIDR, es. `"10.0.0.0/15"` |
+| `startNetwork` | stringa | Rete di partenza in CIDR, es. `"10.0.0.0/8"` |
 | `naming` | oggetto | Prefissi dei nomi: `routerPrefix` (`R`), `bdPrefix` (`BD`), `pcPrefix` (`PC`), `ifLan` (`G0/`), `ifLink` (`G1/`), `ifPc` (`Fa`) |
 | `showAreas` | booleano | Mostra i riquadri delle aree |
 | `routers` | elenco | `{ id, name, pos }` — `pos` è il centro del router |

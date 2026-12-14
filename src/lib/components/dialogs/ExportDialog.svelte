@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * Esportazioni: immagine (SVG/PNG, scala, sfondo), soluzione, Moodle
+   * Esportazioni: immagine (SVG/PNG, scala, sfondo), PDF, soluzione, Moodle
    * (domanda singola o varianti in blocco).
    */
   import { app } from '../../state/app.svelte';
@@ -8,16 +8,19 @@
     copyImage,
     copyTables,
     DEFAULT_MOODLE,
+    savePdf,
     saveCsv,
     saveImage,
     saveMoodleBulk,
     saveMoodleSingle,
     type Background,
   } from '../../state/exports';
+  import { DEFAULT_REPORT_TITLE } from '../../core';
+  import { platform } from '../../platform';
   import Icon from '../Icon.svelte';
   import Modal from './Modal.svelte';
 
-  let { onclose, initialTab = 'image' }: { onclose: () => void; initialTab?: 'image' | 'solution' | 'moodle' | 'bulk' } = $props();
+  let { onclose, initialTab = 'image' }: { onclose: () => void; initialTab?: 'image' | 'pdf' | 'solution' | 'moodle' | 'bulk' } = $props();
 
   // svelte-ignore state_referenced_locally
   let tab = $state(initialTab);
@@ -26,6 +29,10 @@
   let background = $state<Background>('transparent');
   let busy = $state(false);
   let progress = $state('');
+
+  const desktop = platform().kind === 'tauri';
+  let pdfTitle = $state(DEFAULT_REPORT_TITLE);
+  let pdfSolution = $state(true);
 
   let moodle = $state({ ...DEFAULT_MOODLE });
   let bulkK = $state(10);
@@ -57,6 +64,12 @@
       await copyImage(snapshot(), scale, background === 'transparent' ? 'white' : background);
       app.toast("Immagine copiata negli appunti: incollala in Word o nell'editor di Moodle.", 'success');
     });
+  const doPdf = () =>
+    run(async () => {
+      progress = 'Creazione del PDF…';
+      const p = await savePdf(snapshot(), app.fileName, { title: pdfTitle, includeSolution: pdfSolution });
+      if (p && desktop) app.toast(pdfSolution ? 'PDF con la soluzione esportato.' : 'PDF della traccia esportato.', 'success');
+    });
   const doTables = () =>
     run(async () => {
       await copyTables(snapshot());
@@ -80,7 +93,7 @@
 
 <Modal title="Esporta" {onclose} width={640}>
   <div class="tabs" role="tablist">
-    {#each [['image', 'Immagine'], ['solution', 'Soluzione'], ['moodle', 'Moodle'], ['bulk', 'Varianti in blocco']] as [id, label]}
+    {#each [['image', 'Immagine'], ['pdf', 'PDF'], ['solution', 'Soluzione'], ['moodle', 'Moodle'], ['bulk', 'Varianti in blocco']] as [id, label]}
       <button role="tab" aria-selected={tab === id} class:active={tab === id} onclick={() => (tab = id as typeof tab)}>{label}</button>
     {/each}
   </div>
@@ -106,6 +119,25 @@
     <div class="actions">
       <button class="btn" disabled={busy || !hasContent} onclick={doCopy}><Icon name="copy" size={15} /> Copia negli appunti</button>
       <button class="btn primary" disabled={busy || !hasContent} onclick={doSave}><Icon name="export" size={15} /> Salva…</button>
+    </div>
+  {:else if tab === 'pdf'}
+    <div class="field">
+      <label for="pdf-title">Titolo del documento</label>
+      <input id="pdf-title" bind:value={pdfTitle} placeholder={DEFAULT_REPORT_TITLE} />
+    </div>
+    <fieldset>
+      <legend class="field-label">Contenuto</legend>
+      <label class="check"><input type="radio" bind:group={pdfSolution} value={true} /> Traccia e soluzione (versione docente)</label>
+      <label class="check"><input type="radio" bind:group={pdfSolution} value={false} /> Solo la traccia (da consegnare agli studenti)</label>
+    </fieldset>
+    <p class="hint">
+      A4 orizzontale. La prima pagina contiene il disegno della topologia; con la soluzione seguono strategia di allocazione,
+      domini, supernet, indirizzi delle interfacce e dei PC, tabelle di instradamento e blocco minimo.
+      {#if desktop}Il PDF è vettoriale, con testo selezionabile e font incorporati.{:else}Nel browser si apre la finestra di stampa: scegli «Salva come PDF».{/if}
+    </p>
+    {#if busy && progress}<p class="hint">{progress}</p>{/if}
+    <div class="actions">
+      <button class="btn primary" disabled={busy || !hasContent} onclick={doPdf}><Icon name="export" size={15} /> Salva PDF…</button>
     </div>
   {:else if tab === 'solution'}
     <p>Esporta tutte le tabelle della soluzione: domini, supernet, interfacce, PC, tabelle di instradamento e blocco minimo.</p>

@@ -47,7 +47,7 @@ export const EXTRA_AREA_COLORS = ['#7c3aed', '#0284c7', '#db2777', '#4d7c0f', '#
 
 export const DEFAULT_PARAMS: Params = {
   seed: 1,
-  startNetwork: '10.0.0.0/15',
+  startNetwork: '10.0.0.0/8',
   routersMin: 2,
   routersMax: 2,
   lansMin: 2,

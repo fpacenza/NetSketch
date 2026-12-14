@@ -54,6 +54,25 @@ export const webPlatform: Platform = {
     return opts.defaultName;
   },
 
+  async savePdf(opts: SaveOptions, pages: string[], title: string) {
+    // Nel browser non c'è un motore PDF: si stampa un iframe con le pagine A4
+    // e l'utente sceglie «Salva come PDF» nella finestra di stampa.
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0;opacity:0';
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    frame.srcdoc =
+      `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${esc(title)}</title><style>` +
+      '@page{size:A4 landscape;margin:0}html,body{margin:0}' +
+      '.p{width:297mm;height:210mm;overflow:hidden;break-after:page}.p:last-child{break-after:auto}.p svg{width:100%;height:100%;display:block}' +
+      `</style></head><body>${pages.map((p) => `<div class="p">${p}</div>`).join('')}</body></html>`;
+    document.body.appendChild(frame);
+    await new Promise<void>((r) => frame.addEventListener('load', () => r(), { once: true }));
+    await frame.contentDocument?.fonts?.ready;
+    frame.contentWindow?.print();
+    setTimeout(() => frame.remove(), 60_000);
+    return opts.defaultName;
+  },
+
   async rasterizeSvg(svg: string, scale: number, width: number, height: number) {
     const img = new Image();
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));

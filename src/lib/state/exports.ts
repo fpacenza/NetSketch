@@ -1,6 +1,7 @@
 /**
  * Esportazioni: compongono le funzioni pure del core con l'adattatore di piattaforma.
  */
+import interRegular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import interSemi from '@fontsource/inter/files/inter-latin-600-normal.woff2?url';
 import interBold from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
 import monoBold from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2?url';
@@ -9,10 +10,12 @@ import {
   computeGeometry,
   computeSolution,
   DEFAULT_QUESTION_TEXT,
+  DEFAULT_REPORT_TITLE,
   fillTemplate,
   fingerprint,
   generate,
   renderSvg,
+  reportPages,
   solutionToCsv,
   solutionToHtml,
   solutionToTsv,
@@ -50,6 +53,21 @@ export async function fontCss(): Promise<string> {
   return fontCssCache;
 }
 
+let regularCssCache: string | null = null;
+
+/** Come fontCss(), più Inter normale (400) usato dal testo delle pagine PDF. */
+async function reportFontCss(): Promise<string> {
+  if (regularCssCache === null) {
+    try {
+      const buf = new Uint8Array(await (await fetch(interRegular)).arrayBuffer());
+      regularCssCache = `@font-face{font-family:'Inter';font-weight:400;font-style:normal;src:url(data:font/woff2;base64,${toBase64(buf)}) format('woff2');}`;
+    } catch {
+      regularCssCache = '';
+    }
+  }
+  return regularCssCache + (await fontCss());
+}
+
 export interface RenderedSvg {
   svg: string;
   width: number;
@@ -85,6 +103,26 @@ export async function saveImage(t: Topology, fileName: string | null, format: 's
 
 export async function copyImage(t: Topology, scale: number, background: Background): Promise<void> {
   await platform().copyImage(await renderPng(t, scale, background));
+}
+
+export interface PdfOptions {
+  title: string;
+  includeSolution: boolean;
+}
+
+/**
+ * Documento PDF: pagina con il disegno e, se richiesto, pagine con la soluzione.
+ * Su desktop i font sono quelli incorporati in Rust; nel browser vanno nell'SVG.
+ */
+export async function savePdf(t: Topology, fileName: string | null, o: PdfOptions): Promise<string | null> {
+  const desktop = platform().kind === 'tauri';
+  const pages = reportPages(t, { ...o, fontCss: desktop ? undefined : await reportFontCss() });
+  const suffix = o.includeSolution ? '-soluzione' : '';
+  return platform().savePdf(
+    { title: 'Esporta PDF', defaultName: `${baseName(fileName)}${suffix}.pdf`, filters: [{ name: 'Documento PDF', extensions: ['pdf'] }] },
+    pages,
+    o.title.trim() || DEFAULT_REPORT_TITLE,
+  );
 }
 
 export async function copyTables(t: Topology): Promise<void> {

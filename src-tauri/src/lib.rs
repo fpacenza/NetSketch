@@ -4,9 +4,12 @@
 //! rendering SVG, export) vive nel core TypeScript. Qui ci sono solo:
 //!  - la registrazione dei plugin ufficiali Tauri (dialog, fs, store, …);
 //!  - la rasterizzazione PNG con resvg (vedi `raster.rs`);
+//!  - la creazione del PDF vettoriale con krilla (vedi `pdf.rs`);
 //!  - la consegna al frontend dei file `.topo` aperti dal sistema operativo
 //!    (doppio clic su un file associato, "Apri con", seconda istanza).
 
+mod fonts;
+mod pdf;
 mod raster;
 
 use std::path::{Path, PathBuf};
@@ -94,6 +97,16 @@ async fn rasterize_svg(svg: String, scale: f32) -> Result<tauri::ipc::Response, 
         .map(tauri::ipc::Response::new)
 }
 
+/// Crea un PDF con una pagina per ogni SVG ricevuto (impaginati dal core).
+/// Restituisce i byte grezzi del file, come `rasterize_svg`.
+#[tauri::command]
+async fn svgs_to_pdf(pages: Vec<String>, title: String) -> Result<tauri::ipc::Response, String> {
+    tauri::async_runtime::spawn_blocking(move || pdf::svgs_to_pdf(&pages, &title))
+        .await
+        .map_err(|e| format!("Errore interno: {e}"))?
+        .map(tauri::ipc::Response::new)
+}
+
 /// Indica se questa build ha l'aggiornamento automatico configurato
 /// (cioè se in `tauri.conf.json` è presente una chiave pubblica di firma).
 #[tauri::command]
@@ -167,6 +180,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             take_opened_files,
             rasterize_svg,
+            svgs_to_pdf,
             updater_available
         ])
         .build(tauri::generate_context!())

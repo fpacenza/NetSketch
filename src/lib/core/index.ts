@@ -25,3 +25,4 @@ export * from './theme';
 export * from './render/svg';
 export * from './export/tables';
 export * from './export/moodle';
+export * from './export/report';

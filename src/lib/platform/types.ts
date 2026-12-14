@@ -48,6 +48,7 @@ export type MenuAction =
   | 'exportImage'
   | 'copyImage'
   | 'exportCsv'
+  | 'exportPdf'
   | 'copyTables'
   | 'exportMoodle'
   | 'exportMoodleBulk'
@@ -85,6 +86,12 @@ export interface Platform {
 
   /** SVG → PNG. Su desktop con resvg (identico su ogni sistema), nel browser con il canvas. */
   rasterizeSvg(svg: string, scale: number, width: number, height: number): Promise<Uint8Array>;
+  /**
+   * Pagine SVG (A4, impaginate dal core) → PDF. Su desktop crea un PDF
+   * vettoriale con krilla e chiede dove salvarlo; nel browser apre la finestra
+   * di stampa (dove si sceglie «Salva come PDF»). Null se annullato.
+   */
+  savePdf(opts: SaveOptions, pages: string[], title: string): Promise<string | null>;
   copyImage(png: Uint8Array): Promise<void>;
   copyText(text: string, html?: string): Promise<void>;
 

@@ -81,7 +81,7 @@ export interface Naming {
 }
 
 export interface Topology {
-  /** Rete di partenza in notazione CIDR, es. "10.0.0.0/15". */
+  /** Rete di partenza in notazione CIDR, es. "10.0.0.0/8". */
   startNetwork: string;
   naming: Naming;
   showAreas: boolean;
@@ -109,7 +109,7 @@ export const DEFAULT_NAMING: Naming = {
 };
 
 /** Topologia vuota, punto di partenza dell'editor manuale. */
-export function emptyTopology(startNetwork = '10.0.0.0/15', naming: Naming = DEFAULT_NAMING): Topology {
+export function emptyTopology(startNetwork = '10.0.0.0/8', naming: Naming = DEFAULT_NAMING): Topology {
   return {
     startNetwork,
     naming: { ...naming },

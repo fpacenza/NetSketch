@@ -60,7 +60,7 @@ export function formatWildcard(prefix: number): string {
  */
 export function parseCidr(text: string): CidrResult {
   const m = /^\s*([0-9.]+)\s*\/\s*(\d{1,2})\s*$/.exec(text ?? '');
-  if (!m) return { ok: false, error: 'Formato non valido: usare a.b.c.d/prefisso (es. 10.0.0.0/15).' };
+  if (!m) return { ok: false, error: 'Formato non valido: usare a.b.c.d/prefisso (es. 10.0.0.0/8).' };
   const ip = parseIp(m[1]);
   if (ip === null) return { ok: false, error: `Indirizzo IP non valido: «${m[1]}».` };
   const prefix = Number(m[2]);

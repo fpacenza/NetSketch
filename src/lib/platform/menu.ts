@@ -80,6 +80,7 @@ export async function buildMenu(state: MenuState, onAction: Handler, isMac: bool
     items: [
       await item('exportImage', 'Immagine (SVG/PNG)…', 'CmdOrCtrl+E'),
       await item('copyImage', "Copia l'immagine negli appunti", 'CmdOrCtrl+Shift+C'),
+      await item('exportPdf', 'PDF con soluzione…', 'CmdOrCtrl+P'),
       await sep(),
       await item('copyTables', 'Copia le tabelle della soluzione'),
       await item('exportCsv', 'Soluzione in CSV…'),

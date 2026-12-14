@@ -29,6 +29,7 @@
       <tr><td>{mod}+G</td><td>Genera</td></tr>
       <tr><td>{mod}+L</td><td>Riordina layout</td></tr>
       <tr><td>{mod}+E</td><td>Esporta</td></tr>
+      <tr><td>{mod}+P</td><td>Esporta PDF con soluzione</td></tr>
       <tr><td>{mod}+⇧D</td><td>Mostra/nascondi la soluzione</td></tr>
       <tr><td>V, R, L, P, C</td><td>Strumenti: seleziona, router, LAN, PC, collega</td></tr>
       <tr><td>Frecce (⇧ = 1 px)</td><td>Sposta la selezione</td></tr>

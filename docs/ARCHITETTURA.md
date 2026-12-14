@@ -154,7 +154,7 @@ interface Area {
 interface IfaceName { value: string; auto: boolean }  // auto=false se modificato a mano
 
 interface Topology {
-  startNetwork: string;                 // "10.0.0.0/15"
+  startNetwork: string;                 // "10.0.0.0/8"
   routers: Router[]; lans: LanDomain[]; links: RouterLink[]; pcs: Pc[]; areas: Area[];
   showAreas: boolean;
 }
