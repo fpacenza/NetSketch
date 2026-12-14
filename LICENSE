@@ -1,0 +1,23 @@
+NetSketch
+Copyright (c) 2026 fpacenza. Tutti i diritti riservati.
+
+Questo software, il suo codice sorgente e la relativa documentazione sono di
+proprietà esclusiva dell'autore e sono protetti dalla legge sul diritto
+d'autore. Non è concessa alcuna licenza sul codice sorgente: in assenza di
+autorizzazione scritta dell'autore è vietato copiarlo, modificarlo,
+distribuirlo, pubblicarlo, concederlo in sublicenza o venderlo, in tutto o in
+parte.
+
+L'uso dei programmi di installazione distribuiti dall'autore è consentito
+alle condizioni indicate nella pagina da cui vengono scaricati.
+
+IL SOFTWARE È FORNITO "COSÌ COM'È", SENZA GARANZIE DI ALCUN TIPO, ESPRESSE O
+IMPLICITE. IN NESSUN CASO L'AUTORE SARÀ RESPONSABILE DI DANNI DERIVANTI
+DALL'USO DEL SOFTWARE.
+
+Componenti di terze parti
+-------------------------
+NetSketch include componenti open source distribuiti con le rispettive
+licenze, che restano valide: tra gli altri Tauri, Svelte, resvg e krilla
+(licenze MIT e/o Apache-2.0) e i font Inter e JetBrains Mono (SIL Open Font
+License 1.1, testi in src-tauri/fonts/).

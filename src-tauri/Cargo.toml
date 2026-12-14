@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Generatore ed editor di topologie di rete per esercizi di subnetting VLSM"
 authors = ["fpacenza"]
 edition = "2021"
+license-file = "../LICENSE"
+publish = false
 
 [lib]
 name = "netsketch_lib"

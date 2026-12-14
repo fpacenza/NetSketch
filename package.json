@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "description": "Generatore ed editor di topologie di rete per esercizi di subnetting VLSM e supernetting",
+  "license": "UNLICENSED",
+  "author": "fpacenza",
   "type": "module",
   "scripts": {
     "dev": "vite",

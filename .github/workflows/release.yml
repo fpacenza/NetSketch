@@ -12,6 +12,12 @@
 #
 # Firma (facoltativa, vedi docs/FIRMA-E-DISTRIBUZIONE.md): se i secret non sono
 # impostati la build riesce comunque e produce installer NON firmati.
+#
+# Codice privato, installer pubblici (vedi docs/DISTRIBUZIONE-CODICE-CHIUSO.md):
+# se la variabile di repository RELEASES_REPO (es. "fpacenza/NetSketch-download")
+# è impostata, la release viene creata in QUEL repository pubblico usando il
+# secret RELEASES_TOKEN; il codice resta in questo repository privato.
+# Senza la variabile, la release viene creata in questo stesso repository.
 name: Release
 
 on:
@@ -93,12 +99,37 @@ jobs:
       # Updater (facoltativo): se esiste la variabile di repository
       # UPDATER_PUBKEY e il secret TAURI_SIGNING_PRIVATE_KEY, la build include
       # la chiave pubblica e genera latest.json + firme .sig per gli aggiornamenti.
+      # Dove pubblicare la release: questo repository o quello pubblico dei download
+      - name: Destinazione della release
+        id: dest
+        shell: bash
+        env:
+          RELEASES_REPO: ${{ vars.RELEASES_REPO }}
+          HAS_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
+        run: |
+          repo="${RELEASES_REPO:-$GITHUB_REPOSITORY}"
+          if [ "$repo" != "$GITHUB_REPOSITORY" ]; then
+            if [ "$HAS_TOKEN" != "true" ]; then
+              echo "::error::RELEASES_REPO è impostata ma manca il secret RELEASES_TOKEN (vedi docs/DISTRIBUZIONE-CODICE-CHIUSO.md)"
+              exit 1
+            fi
+            # Il commit di questo repository non esiste in quello pubblico: il
+            # tag lì viene creato sul suo ramo principale.
+            echo "commitish=main" >> "$GITHUB_OUTPUT"
+          else
+            echo "commitish=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+          echo "repository=$repo" >> "$GITHUB_OUTPUT"
+          echo "owner=${repo%%/*}" >> "$GITHUB_OUTPUT"
+          echo "repo=${repo#*/}" >> "$GITHUB_OUTPUT"
+          echo "Release in: $repo"
+
       - name: Configura updater (facoltativo)
         if: vars.UPDATER_PUBKEY != ''
         shell: bash
         env:
           UPDATER_PUBKEY: ${{ vars.UPDATER_PUBKEY }}
-          UPDATER_ENDPOINT: https://github.com/${{ github.repository }}/releases/latest/download/latest.json
+          UPDATER_ENDPOINT: https://github.com/${{ steps.dest.outputs.repository }}/releases/latest/download/latest.json
         run: |
           node -e '
             const fs = require("fs");
@@ -111,8 +142,12 @@ jobs:
 
       - uses: tauri-apps/tauri-action@v0
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Per un repository diverso serve un token con accesso a quel repository
+          GITHUB_TOKEN: ${{ vars.RELEASES_REPO != '' && secrets.RELEASES_TOKEN || secrets.GITHUB_TOKEN }}
         with:
+          owner: ${{ steps.dest.outputs.owner }}
+          repo: ${{ steps.dest.outputs.repo }}
+          releaseCommitish: ${{ steps.dest.outputs.commitish }}
           tagName: ${{ github.ref_name }}
           releaseName: 'NetSketch ${{ github.ref_name }}'
           releaseBody: |
@@ -122,7 +157,7 @@ jobs:
             - **Linux**: `.deb` (Debian/Ubuntu) oppure `.AppImage`
 
             Se gli installer non sono firmati, al primo avvio Windows o macOS
-            mostrano un avviso: vedi la guida "Firma e distribuzione" nel README.
+            mostrano un avviso: le istruzioni per procedere sono nel README.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}

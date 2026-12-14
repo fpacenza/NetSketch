@@ -20,12 +20,17 @@ Documentazione:
 - [Architettura](docs/ARCHITETTURA.md)
 - [Formato dei file `.topo`](docs/FORMATO-TOPO.md)
 - [Firma del codice, notarizzazione, aggiornamenti e rilasci](docs/FIRMA-E-DISTRIBUZIONE.md)
+- [Codice privato e installer pubblici](docs/DISTRIBUZIONE-CODICE-CHIUSO.md)
+
+> Software proprietario: © fpacenza, tutti i diritti riservati (vedi [LICENSE](LICENSE)).
+> Il codice resta privato; gli installer si pubblicano in un repository pubblico separato.
 
 ---
 
 ## Installazione (utenti)
 
-Scarica l'installer dalla pagina **Releases** del repository:
+Gli installer si scaricano dalla pagina **Releases** del repository pubblico dei
+download (vedi [DISTRIBUZIONE-CODICE-CHIUSO.md](docs/DISTRIBUZIONE-CODICE-CHIUSO.md)):
 
 | Sistema | File |
 |---|---|
@@ -177,7 +182,8 @@ npx tauri icon src-tauri/icons/app-icon.svg -o src-tauri/icons
 - **`.github/workflows/ci.yml`** — a ogni push su `main` e a ogni pull request: `svelte-check`,
   test Vitest, build del frontend e `cargo test`.
 - **`.github/workflows/release.yml`** — quando si pubblica un tag `v*`: compila su Windows,
-  macOS (universale) e Linux e crea una **release in bozza** con tutti gli installer.
+  macOS (universale) e Linux e crea una **release in bozza** con tutti gli installer, nel
+  repository pubblico indicato dalla variabile `RELEASES_REPO` (oppure in questo, se non è impostata).
 
 Per pubblicare una versione:
 
@@ -200,7 +206,10 @@ secret e variabili al repository: vedi [FIRMA-E-DISTRIBUZIONE.md](docs/FIRMA-E-D
 
 ---
 
-## Licenze di terze parti
+## Licenza
 
-I font **Inter** e **JetBrains Mono** sono distribuiti con licenza SIL Open Font License 1.1
-(`src-tauri/fonts/LICENSE-*.txt`).
+Software proprietario, tutti i diritti riservati: vedi [LICENSE](LICENSE).
+
+Componenti di terze parti: i font **Inter** e **JetBrains Mono** sono distribuiti con licenza
+SIL Open Font License 1.1 (`src-tauri/fonts/LICENSE-*.txt`); le librerie (Tauri, Svelte,
+resvg, krilla e altre) con le rispettive licenze open source (MIT e/o Apache-2.0).
