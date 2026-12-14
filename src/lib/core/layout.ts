@@ -125,6 +125,11 @@ export interface LinkPlacement {
   arc: boolean;
   /** Livello dell'arco (1 = il più basso); 0 per i collegamenti orizzontali. */
   level: number;
+  /**
+   * Per gli archi: ascissa alternativa al centro dello spazio libero tra due router
+   * consecutivi, usata quando gli archi sono ortogonali (vedi geometry.ts).
+   */
+  gapX: number;
 }
 
 export function autoLinkPlacements(t: Topology): Map<Id, LinkPlacement> {
@@ -142,7 +147,7 @@ export function autoLinkPlacements(t: Topology): Map<Id, LinkPlacement> {
     if (b - a <= 1) {
       const pa = pos.get(k.a)!;
       const pb = pos.get(k.b)!;
-      out.set(k.id, { pos: { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 }, arc: false, level: 0 });
+      out.set(k.id, { pos: { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 }, arc: false, level: 0, gapX: (pa.x + pb.x) / 2 });
     } else arcs.push({ id: k.id, iv: [a, b] });
   }
   const levels = arcLevels(arcs.map((a) => a.iv));
@@ -151,10 +156,25 @@ export function autoLinkPlacements(t: Topology): Map<Id, LinkPlacement> {
     const k = t.links.find((l) => l.id === arc.id)!;
     const pa = pos.get(k.a)!;
     const pb = pos.get(k.b)!;
+    // Con archi ortogonali la card non deve stare sopra un router intermedio (le sue
+    // linee verticali la attraverserebbero): si calcola il centro dello spazio tra due
+    // router consecutivi più vicino al punto medio; a parità, quello più a sinistra.
+    const xs = byX.slice(arc.iv[0], arc.iv[1] + 1).map((r) => r.pos.x);
+    const mid = (pa.x + pb.x) / 2;
+    let gapX = mid;
+    let best = Infinity;
+    for (let j = 0; j + 1 < xs.length; j++) {
+      const c = (xs[j] + xs[j + 1]) / 2;
+      if (Math.abs(c - mid) < best - 1e-6) {
+        best = Math.abs(c - mid);
+        gapX = c;
+      }
+    }
     out.set(k.id, {
-      pos: { x: (pa.x + pb.x) / 2, y: top - LAYOUT.arcBase - (levels[i] - 1) * LAYOUT.arcStep },
+      pos: { x: mid, y: top - LAYOUT.arcBase - (levels[i] - 1) * LAYOUT.arcStep },
       arc: true,
       level: levels[i],
+      gapX,
     });
   });
   return out;

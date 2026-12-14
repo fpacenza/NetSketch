@@ -60,7 +60,7 @@ const PC_TOP = 24;
 const PC_BOTTOM = 42;
 /** Distanza verticale delle pillole dal centro del router (LAN) e dalla cima del PC. */
 const LAN_PILL_DY = 100;
-const PC_PILL_DY = 30;
+const PC_PILL_DY = 23;
 /** Aggancio degli archi ortogonali sul router: primo scostamento e passo. */
 const ARC_ATTACH = 14;
 const ARC_ATTACH_STEP = 26;
@@ -95,11 +95,6 @@ function pillAtRouter(text: string, rx: number, ry: number, tx: number, ty: numb
 export function computeGeometry(t: Topology): Geometry {
   const routerPos = new Map(t.routers.map((r) => [r.id, r.pos] as const));
   const placements = autoLinkPlacements(t);
-  const linkPos = new Map<Id, Point>();
-  for (const k of t.links) {
-    const p = k.pos ?? placements.get(k.id)?.pos;
-    if (p) linkPos.set(k.id, p);
-  }
 
   const cables: Cable[] = [];
   // Router → LAN: dal centro del router alla cima della card
@@ -148,8 +143,19 @@ export function computeGeometry(t: Topology): Geometry {
     const n = peers.length;
     const step = n > 1 ? Math.min(ARC_ATTACH_STEP, (ROUTER_HW - 4 - ARC_ATTACH) / (n - 1)) : 0;
     const off = ARC_ATTACH + (n - 1 - i) * step;
-    return { x: (routerById.get(rid)?.pos.x ?? 0) + (side === 'R' ? off : -off), slot: i };
+    // Le pillole del lato destro stanno sopra quelle del lato sinistro: niente sovrapposizioni
+    const leftCount = side === 'R' ? (sideCount.get(`${rid}:L`) ?? 0) : 0;
+    return { x: (routerById.get(rid)?.pos.x ?? 0) + (side === 'R' ? off : -off), slot: i + leftCount };
   };
+
+  // Posizione delle card: manuale, oppure automatica (spostata nello spazio libero
+  // tra due router se gli archi sono ortogonali)
+  const linkPos = new Map<Id, Point>();
+  for (const k of t.links) {
+    const pl = placements.get(k.id);
+    const p = k.pos ?? (pl ? (pl.arc && orthogonal ? { x: pl.gapX, y: pl.pos.y } : pl.pos) : undefined);
+    if (p) linkPos.set(k.id, p);
+  }
 
   for (const k of t.links) {
     const lp = linkPos.get(k.id);

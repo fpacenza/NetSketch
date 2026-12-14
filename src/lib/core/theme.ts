@@ -25,7 +25,7 @@ export const LAYOUT = {
   /** Distanza tra il fondo della card LAN e il centro dei PC. */
   lanToPc: 105,
   /** Spaziatura orizzontale tra i PC di una stessa LAN. */
-  pcSpacing: 56,
+  pcSpacing: 58,
   /** Spazio tra le card LAN. */
   lanGap: 30,
   /** Spazio tra i gruppi di LAN di router diversi. */
