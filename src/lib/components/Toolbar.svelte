@@ -18,7 +18,7 @@
 <header class="toolbar" role="toolbar" aria-label="Strumenti">
   <div class="brand" aria-hidden="true">
     <svg width="22" height="22" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6" fill="#1d4a86" /><path d="M7 15h10M12 7v8M7 15v2M17 15v2M12 7" stroke="#fff" stroke-width="2" stroke-linecap="round" /></svg>
-    <span>NetSketch</span>
+    <span class="lbl">NetSketch</span>
   </div>
 
   <div class="group">
@@ -28,7 +28,7 @@
   </div>
 
   <div class="group">
-    <button class="btn primary" title="Genera una topologia casuale ({mod}G)" onclick={() => app.generate()} disabled={app.paramErrors.length > 0}>
+    <button class="btn primary" aria-label="Genera" title="Genera una topologia casuale ({mod}G)" onclick={() => app.generate()} disabled={app.paramErrors.length > 0}>
       <Icon name="play" size={16} /> Genera
     </button>
     <label class="seed">
@@ -73,9 +73,9 @@
   <div class="spacer"></div>
 
   <div class="group">
-    <button class="btn" onclick={onexport} title="Esporta immagine, soluzione o Moodle ({mod}E)"><Icon name="export" size={16} /> Esporta</button>
-    <button class="btn" class:active={app.showSolution} aria-pressed={app.showSolution} title="Soluzione — vista docente ({mod}⇧D)"
-      onclick={() => ((app.showSolution = !app.showSolution), app.savePrefs())}><Icon name="solution" size={16} /> Soluzione</button>
+    <button class="btn" aria-label="Esporta" onclick={onexport} title="Esporta immagine, soluzione o Moodle ({mod}E)"><Icon name="export" size={16} /> <span class="lbl">Esporta</span></button>
+    <button class="btn" class:active={app.showSolution} aria-pressed={app.showSolution} aria-label="Soluzione" title="Soluzione — vista docente ({mod}⇧D)"
+      onclick={() => ((app.showSolution = !app.showSolution), app.savePrefs())}><Icon name="solution" size={16} /> <span class="lbl">Soluzione</span></button>
     <button class="btn icon" title="Guida rapida (F1)" aria-label="Guida rapida" onclick={onhelp}><Icon name="help" /></button>
   </div>
 </header>
@@ -84,7 +84,7 @@
   .toolbar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     padding: 8px 12px;
     background: var(--panel);
     border-bottom: 1px solid var(--border);
@@ -102,7 +102,7 @@
     display: flex;
     gap: 4px;
     align-items: center;
-    padding-right: 10px;
+    padding-right: 8px;
     border-right: 1px solid var(--border);
   }
   .group:last-child {
@@ -132,6 +132,13 @@
     min-width: 58px;
     justify-content: center;
     font-variant-numeric: tabular-nums;
+  }
+  /* Su finestre strette le etichette spariscono e restano le icone
+     (il nome resta disponibile come aria-label e tooltip). */
+  @media (max-width: 1560px) {
+    .lbl {
+      display: none;
+    }
   }
   @media (pointer: coarse) {
     .toolbar :global(.btn) {

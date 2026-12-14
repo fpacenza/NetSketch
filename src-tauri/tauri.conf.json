@@ -1,0 +1,76 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "NetSketch",
+  "version": "../package.json",
+  "identifier": "it.fpacenza.netsketch",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "NetSketch",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "nsis", "dmg", "app", "deb", "appimage"],
+    "category": "Education",
+    "shortDescription": "Topologie di rete per esercizi di subnetting VLSM",
+    "longDescription": "Generatore casuale ed editor grafico di topologie di rete per esercizi di subnetting VLSM e supernetting, con soluzione, tabelle di routing ed export per Moodle.",
+    "copyright": "© 2026 fpacenza",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["topo"],
+        "name": "Topologia NetSketch",
+        "description": "Topologia di rete NetSketch",
+        "mimeType": "application/x-netsketch-topo",
+        "role": "Editor"
+      }
+    ],
+    "createUpdaterArtifacts": false,
+    "windows": {
+      "nsis": {
+        "languages": ["Italian", "English"],
+        "displayLanguageSelector": false
+      },
+      "wix": {
+        "language": "it-IT"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    },
+    "linux": {
+      "deb": {
+        "section": "education"
+      }
+    }
+  },
+  "plugins": {
+    "fs": {
+      "requireLiteralLeadingDot": false
+    }
+  }
+}

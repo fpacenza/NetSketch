@@ -19,7 +19,7 @@ export default defineConfig({
   build: {
     // WebView2 (Windows) è Chromium recente, WebKit è Safari 15+ su macOS e Linux
     target: process.env.TAURI_ENV_PLATFORM === 'windows' ? 'chrome105' : 'safari15',
-    minify: !process.env.TAURI_ENV_DEBUG ? 'esbuild' : false,
+    minify: !process.env.TAURI_ENV_DEBUG,
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
   },
 });

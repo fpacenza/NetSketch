@@ -141,6 +141,11 @@ export const tauriPlatform: Platform = {
   },
 
   async checkForUpdates() {
+    // Il plugin updater è registrato solo se la build ha una chiave pubblica
+    // di firma (vedi docs/FIRMA-E-DISTRIBUZIONE.md).
+    if (!(await invoke<boolean>('updater_available'))) {
+      throw new Error('Gli aggiornamenti automatici non sono attivi in questa versione. Scarica le nuove versioni dalla pagina delle release.');
+    }
     const update = await check();
     if (!update) return null;
     return {

@@ -100,7 +100,7 @@ NetSketch/
 └─ tests/                          # test Vitest del core (o accanto ai moduli come *.test.ts)
 ```
 
-Regola di dipendenza, verificata con una regola ESLint `no-restricted-imports`:
+Regola di dipendenza, verificata automaticamente dal test `src/lib/core/purity.test.ts` (fallisce se il core importa Svelte, Tauri, moduli Node o usa API del browser):
 `core/` non importa nulla da `platform/`, `state/`, `components/`, da Svelte o da
 `@tauri-apps/*`.
 

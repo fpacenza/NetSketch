@@ -1,0 +1,128 @@
+# Build degli installer e pubblicazione della release.
+#
+# Si avvia creando e pubblicando un tag di versione, per esempio:
+#   git tag v0.2.0 && git push origin v0.2.0
+# (la versione nel tag deve coincidere con "version" in package.json).
+#
+# Produce una release in BOZZA con:
+#   Windows  .msi (WiX) e .exe (NSIS)
+#   macOS    .dmg universale (Apple Silicon + Intel)
+#   Linux    .deb e .AppImage
+# Controlla gli allegati e poi pubblica la bozza da GitHub.
+#
+# Firma (facoltativa, vedi docs/FIRMA-E-DISTRIBUZIONE.md): se i secret non sono
+# impostati la build riesce comunque e produce installer NON firmati.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            args: ''
+          - name: macOS (universale)
+            os: macos-latest
+            args: '--target universal-apple-darwin'
+          - name: Linux
+            os: ubuntu-22.04
+            args: ''
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          # Il .dmg universale richiede entrambe le architetture Apple
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Dipendenze di sistema (Linux)
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - run: npm ci
+      - run: npm test
+
+      # Esporta SOLO i secret di firma effettivamente impostati: una variabile
+      # vuota (es. APPLE_CERTIFICATE="") farebbe tentare la firma e fallire.
+      - name: Secret di firma (facoltativi)
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for name in TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD \
+                      APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY \
+                      APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            value="${!name}"
+            if [ -n "$value" ]; then
+              delim="EOF_${RANDOM}${RANDOM}${RANDOM}"
+              { echo "$name<<$delim"; echo "$value"; echo "$delim"; } >> "$GITHUB_ENV"
+              echo "• $name impostato"
+            fi
+          done
+
+      # Updater (facoltativo): se esiste la variabile di repository
+      # UPDATER_PUBKEY e il secret TAURI_SIGNING_PRIVATE_KEY, la build include
+      # la chiave pubblica e genera latest.json + firme .sig per gli aggiornamenti.
+      - name: Configura updater (facoltativo)
+        if: vars.UPDATER_PUBKEY != ''
+        shell: bash
+        env:
+          UPDATER_PUBKEY: ${{ vars.UPDATER_PUBKEY }}
+          UPDATER_ENDPOINT: https://github.com/${{ github.repository }}/releases/latest/download/latest.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "src-tauri/tauri.conf.json";
+            const c = JSON.parse(fs.readFileSync(p, "utf8"));
+            c.bundle.createUpdaterArtifacts = true;
+            c.plugins.updater = { pubkey: process.env.UPDATER_PUBKEY, endpoints: [process.env.UPDATER_ENDPOINT] };
+            fs.writeFileSync(p, JSON.stringify(c, null, 2));
+          '
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'NetSketch ${{ github.ref_name }}'
+          releaseBody: |
+            Scarica l'installer per il tuo sistema dagli allegati qui sotto.
+            - **Windows**: `.msi` oppure `.exe` (setup NSIS)
+            - **macOS**: `.dmg` universale (Apple Silicon e Intel)
+            - **Linux**: `.deb` (Debian/Ubuntu) oppure `.AppImage`
+
+            Se gli installer non sono firmati, al primo avvio Windows o macOS
+            mostrano un avviso: vedi la guida "Firma e distribuzione" nel README.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
